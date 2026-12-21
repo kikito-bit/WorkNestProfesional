@@ -1,32 +1,98 @@
-schema: spec-driven
+# OpenSpec - Configuración de proyecto (SDD)
+project:
+  name: WorkNest Profesional
+  code: DT-WNP
+  version: "1.1"
+  team:
+    - Daniel Muñoz
+    - Javier Nuñez
+    - Mario Ortiz
+    - Enrique Sánchez García
+  course: 2°DAW
+  language: es
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+tech_stack:
+  backend:
+    framework: Spring Boot
+    java_version: "21"
+    persistence: Spring Data JPA (Hibernate)
+    security: Spring Security + JWT + bcrypt (password_hash) + AES-256 (DNI en reposo)
+    scheduling: Spring Scheduler
+    pdf_generation: PDFKit / iText (contratos y documentos)
+    api_style: REST / JSON
+  frontend:
+    framework: React (Vite SPA)
+    markup_styles: HTML5, CSS3
+    mobile_reference: React Native + Expo (si aplica en fases posteriores)
+    state_and_forms: Componentes desacoplados por rol (Cliente, Trabajador, Empresa)
+  database:
+    engine: MySQL
+    version: "8.0"
+    model: relacional
+    transactions: ACID (bloqueos pesimistas / FOR UPDATE en reservas y escrow)
+    tables:
+      - USUARIO
+      - CLIENTE
+      - PROFESIONAL
+      - EMPRESA
+      - SERVICIO_TARIFA
+      - DISPONIBILIDAD
+      - CONTRATACION
+      - INCIDENCIA_RESENA
+  integrations:
+    payments: Stripe (cobro, retención escrow, reembolsos)
+    identity_ocr: Servicio OCR DNI (límite 3 intentos)
+    storage: Almacenamiento local / compatible S3 (PDFs de contratos y evidencias)
+    notifications: SMTP / Email / SMS (OTP, avisos de reserva)
+  devops:
+    containers: Docker + Compose
+    reverse_proxy: Nginx (TLS/HTTPS)
+    os: Ubuntu Server 24.04 LTS
+    ci_cd: GitHub Actions
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+testing:
+  backend:
+    unit: JUnit 5 + Mockito
+    integration: Spring Boot Test + Testcontainers (MySQL 8.0) o H2/MySQL de pruebas
+    security_and_concurrency: Tests transaccionales para solapes de franjas, escrow y bloqueo de DNI
+  frontend:
+    unit_and_components: Vitest / Jest + React Testing Library
+    e2e: Playwright (flujos críticos: registro, búsqueda, contratación, garantía)
+  coverage_targets:
+    domain_services: ">= 80%"
+    controllers_and_validators: ">= 70%"
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+quality_and_linting:
+  backend:
+    build_tool: Maven o Gradle
+    static_analysis: Checkstyle / SpotBugs / SonarLint (o SonarQube)
+    formatting: EditorConfig / Spotless
+  frontend:
+    linter: ESLint
+    formatter: Prettier
+    type_checking: TypeScript (si se adopta) o JSDoc estricto
+  database:
+    migrations: Flyway o Liquibase (scripts SQL versionados e idempotentes)
+  vcs:
+    commits: Conventional Commits en español o inglés claro
+    branching: trunk/feature branches + Pull Request con revisión
+
+architecture_rules:
+  layers:
+    - Presentación (React) -> Controladores REST (Spring Boot) -> Servicios de Negocio -> Repositorios (Spring Data JPA) -> MySQL 8.0
+    - Adaptadores externos aislados (PasarelaStripe, ServicioOCR_DNI, AlmacenamientoArchivos)
+  domain_invariants:
+    - Roles exclusivos en contratación: solo CLIENTE contrata; cuentas profesionales bloqueadas para compra
+    - DNI cifrado en reposo (AES-256) y bloqueo tras 3 intentos fallidos
+    - Reservas sin solapes mediante transacción ACID y bloqueo de franja
+    - Precio acordado, comisión (0%/3%/5%) y cashback (solo Premium) congelados al contratar
+    - Escrow retenido al pagar, liberado al completar o devuelto según reglas de garantía/cancelación (24h, 7d/60d)
+    - Contratos laborales y evidencias validados por MIME/tamaño (PDF en contratos)
+    - Borrado restrictivo (RESTRICT) para preservar historial, contratos y reseñas
+
+openspec:
+  spec_driven_development:
+    require_acceptance_criteria: true
+    require_traceability_ids: true # RF-*, RNF-*, CU-*, SEQ-*
+    require_test_plan_per_change: true
+    require_rollback_notes_for_db_changes: true
