@@ -145,7 +145,20 @@ Evita identificadores genéricos como:
 - feature
 
 ---
+## Referencias del repositorio
 
+Antes de delegar en `openspec-propose`:
+
+1. Lee los apartados citados en la tabla "Referencias de análisis y diseño" de la issue.
+2. Lee siempre `docs/DECISIONES.md`.
+3. Proporciona ese contenido a `openspec-propose` junto con el de Jira.
+
+Si hay contradicciones, prevalece en este orden: la decisión y los criterios
+de la issue, `docs/DECISIONES.md` y, por último, los PDF.
+
+Si no puedes leer un archivo o encontrar un apartado, dilo. No supongas su contenido.
+
+---
 ## Paso 5 - Delegar en OpenSpec
 
 Una vez recuperado todo el contexto de Jira, utiliza la skill:
